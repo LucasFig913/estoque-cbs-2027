@@ -16,7 +16,7 @@ from .forms import (CompanyForm, EstablishmentForm, MemberForm, InventoryForm, D
                     ProposalForm, LinkForm, ReviewForm)
 from .models import (Company, Membership, Establishment, InventoryBatch, InventoryItem, FiscalDocument,
                      DocumentItem, AllocationLink, AuditEvent)
-from .services import (audit, import_inventory, import_document, fiscal_result, allocation_complete, add_link, reviewed_result, item_blocked)
+from .services import (audit, import_inventory, import_document, fiscal_result, allocation_complete, add_link, reviewed_result, item_blocked, batch_superseded)
 
 
 def company_access(user, company_id, roles=None):
@@ -225,7 +225,7 @@ def item_view(request, company_id, establishment_id, batch_id, item_id):
                 else:
                     return redirect("item", company_id=company_id, establishment_id=establishment_id, batch_id=batch_id, item_id=item_id)
         elif action == "reabrir":
-            if member.role not in ["admin", "revisor"] or item.stage != InventoryItem.Stage.APPROVED:
+            if member.role not in ["admin", "revisor"] or item.stage != InventoryItem.Stage.APPROVED or batch_superseded(batch):
                 raise PermissionDenied()
             if reviewed_result(item).status != "pendente":
                 raise PermissionDenied()
@@ -265,7 +265,7 @@ def item_view(request, company_id, establishment_id, batch_id, item_id):
                         if item_blocked(current):
                             raise ValueError("Corrija a divergência do item na origem.")
                         if batch_blocked(batch):
-                            raise ValueError("A aprovação exige posição de 31/12/2026 e controles sem divergências.")
+                            raise ValueError("A aprovação exige a versão atual de 31/12/2026 e controles sem divergências.")
                         result = fiscal_result(current)
                         if result.status == "pendente":
                             raise ValueError(result.reason)
@@ -312,14 +312,14 @@ def item_view(request, company_id, establishment_id, batch_id, item_id):
         else:
             raise Http404()
     try:
-        result = fiscal_result(item)
+        result = reviewed_result(item) if batch_superseded(batch) else fiscal_result(item)
     except ValueError:
         result = None
     return render(request, "escritorio/item.html", {"member": member, "establishment": establishment, "batch": batch,
         "item": item, "can_edit": can_edit, "can_review": can_review, "form": form, "review": review,
         "link_form": link_form, "links": item.links.select_related("invoice__document"), "result": result,
         "can_reopen": member.role in ["admin", "revisor"] and item.stage == InventoryItem.Stage.APPROVED
-            and reviewed_result(item).status == "pendente"})
+            and not batch_superseded(batch) and reviewed_result(item).status == "pendente"})
 
 
 @login_required
@@ -424,7 +424,7 @@ def f150_view(request, company_id, establishment_id, batch_id):
 
 
 def batch_blocked(batch):
-    return batch.position_date != date(2026, 12, 31) or any("diverge da posição" in warning or "diverge da posição informada" in warning
+    return batch_superseded(batch) or batch.position_date != date(2026, 12, 31) or any("diverge da posição" in warning or "diverge da posição informada" in warning
                or "total de controle" in warning or "ficaram fora da soma" in warning
                for warning in batch.warnings)
 

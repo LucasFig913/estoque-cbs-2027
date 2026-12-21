@@ -218,11 +218,18 @@ def add_link(item_id, invoice_id, quantity, evidence, user):
         return link
 
 
+def batch_superseded(batch):
+    return InventoryBatch.objects.filter(establishment_id=batch.establishment_id,
+        position_date=batch.position_date, version__gt=batch.version).exists()
+
+
 def reviewed_result(item):
-    """Crédito revisado depende da validade atual das referências documentais."""
+    """Crédito revisado depende da versão atual e das referências documentais."""
+    from dataclasses import replace
     row = fiscal_row(item)
+    if batch_superseded(item.batch):
+        return evaluate_row(replace(row, review_required=True))
     result = evaluate_row(row)
     if result.status in ("elegivel", "parcial") and not allocation_complete(item):
-        from dataclasses import replace
         return evaluate_row(replace(row, review_required=True))
     return result
