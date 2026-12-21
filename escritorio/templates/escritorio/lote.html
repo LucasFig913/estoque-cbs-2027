@@ -1,0 +1,18 @@
+{% extends "escritorio/base.html" %}{% block content %}
+<p><a href="{% url 'estabelecimento' member.company_id establishment.pk %}">{{ establishment }}</a></p>
+<h1>Posição {{ batch.position_date|date:'d/m/Y' }} · versão {{ batch.version }}</h1>
+<p>{{ batch.filename }} · Total {{ batch.total }}</p>
+<p><a href="{% url 'original' member.company_id establishment.pk 'estoque' batch.pk %}">Original privado</a> ·
+<a href="{% url 'exportar' member.company_id establishment.pk batch.pk %}">Exportar CSV</a> ·
+<a href="{% url 'f150' member.company_id establishment.pk batch.pk %}">Projeção F150</a></p>
+{% if blocked %}<p class="notice">Fechamento bloqueado. A aprovação fiscal exige posição de 31/12/2026 e controles sem divergências.</p>{% endif %}
+{% if batch.warnings %}<div class="notice"><strong>{% if blocked %}Fechamento bloqueado{% else %}Avisos da importação{% endif %}</strong><ul>{% for w in batch.warnings %}<li>{{ w }}</li>{% endfor %}</ul></div>{% endif %}
+<h2>Revisão</h2><p>Rascunhos {{ counts.rascunho|default:0 }} · Aguardando {{ counts.enviado|default:0 }} · Revisados {{ counts.aprovado|default:0 }}</p>
+<p>Base elegível revisada {{ totals.eligible }} · Base excluída revisada {{ totals.excluded }} · Crédito revisado {{ totals.credit }}</p>
+<h2>Pendências por grupo</h2><ul>{% for key, count in groups %}<li>{{ key.0 }} · {{ key.1 }} · {{ count }}</li>{% empty %}<li>Sem itens pendentes.</li>{% endfor %}</ul>
+<h2>Comparar posições</h2><ul>{% for b in others %}<li><a href="{% url 'comparar' member.company_id establishment.pk batch.pk b.pk %}">{{ b.position_date|date:'d/m/Y' }} · versão {{ b.version }}</a></li>{% empty %}<li>Sem outra posição.</li>{% endfor %}</ul>
+<h2>Itens</h2><p><a href="?">Todos</a> · <a href="?etapa=rascunho">Rascunhos</a> · <a href="?etapa=enviado">Aguardando</a> · <a href="?etapa=aprovado">Revisados</a></p>
+<div class="scroll"><table><thead><tr><th>Linha</th><th>Código</th><th>Descrição</th><th>Quantidade</th><th>Total</th><th>Etapa</th></tr></thead>
+<tbody>{% for i in page %}<tr><td>{{ i.source_row }}</td><td><a href="{% url 'item' member.company_id establishment.pk batch.pk i.pk %}">{{ i.code|default:'Abrir item' }}</a></td>
+<td>{{ i.description }} {{ i.variation }}</td><td>{{ i.quantity }} {{ i.unit }}</td><td>{{ i.total|default_if_none:'Pendente' }}</td><td>{{ i.get_stage_display }}</td></tr>{% endfor %}</tbody></table></div>
+{% include "escritorio/paginacao.html" %}{% endblock %}

@@ -1,0 +1,14 @@
+{% extends "escritorio/base.html" %}{% block content %}
+<p><a href="{% url 'empresa' member.company_id %}">{{ member.company.name }}</a></p><h1>{{ establishment }}</h1>
+{% if member.role == 'admin' or member.role == 'operador' %}<p>
+<a class="button" href="{% url 'importar_estoque' member.company_id establishment.pk %}">Importar estoque</a>
+<a class="button" href="{% url 'importar_xml' member.company_id establishment.pk %}">Importar NF-e</a></p>{% endif %}
+<h2>Posições de estoque</h2><div class="scroll"><table><thead><tr><th>Posição</th><th>Versão</th><th>Arquivo</th><th>Total</th></tr></thead>
+<tbody>{% for b in batches %}<tr><td><a href="{% url 'lote' member.company_id establishment.pk b.pk %}">{{ b.position_date|date:'d/m/Y' }}</a></td>
+<td>{{ b.version }}</td><td>{{ b.filename }}</td><td>{{ b.total }}</td></tr>{% empty %}<tr><td colspan="4">Nenhuma posição importada.</td></tr>{% endfor %}</tbody></table></div>
+<h2>NF-e</h2><p>O protocolo é lido do XML. O revisor deve verificar a autenticidade documental.</p>
+<ul>{% for d in documents %}<li>{{ d.access_key }} · versão {{ d.version }} ·
+{% if d.data.protocolo_autorizacao %}protocolo declarado{% else %}sem protocolo de autorização{% endif %} ·
+<a href="{% url 'original' member.company_id establishment.pk 'xml' d.pk %}">Original privado</a></li>
+{% empty %}<li>Nenhum XML importado.</li>{% endfor %}</ul>
+{% endblock %}

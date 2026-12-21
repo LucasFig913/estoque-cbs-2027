@@ -1,0 +1,7 @@
+{% load static %}<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Estoque CBS{% endblock %}</title><link rel="stylesheet" href="{% static 'escritorio/app.css' %}"></head>
+<body><header><a href="{% url 'inicio' %}">Estoque CBS</a><span>Área privada</span>
+{% if user.is_authenticated %}<div class="account">{{ user.username }} <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="secondary">Sair</button></form></div>{% endif %}</header>
+<main>{% for message in messages %}<p class="notice">{{ message }}</p>{% endfor %}{% block content %}{% endblock %}</main>
+<footer>Simulação fiscal sujeita à revisão documental.</footer></body></html>

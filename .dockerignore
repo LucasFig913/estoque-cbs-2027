@@ -1,0 +1,11 @@
+.git
+.env
+.env.*
+.venv
+__pycache__
+*.pyc
+*.sqlite3
+private_media
+staticfiles
+work
+outputs

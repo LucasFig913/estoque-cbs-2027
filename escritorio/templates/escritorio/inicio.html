@@ -1,0 +1,6 @@
+{% extends "escritorio/base.html" %}{% block content %}
+<h1>Empresas</h1>
+{% if user.is_superuser %}<p><a class="button" href="{% url 'nova_empresa' %}">Nova empresa</a></p>{% endif %}
+<ul>{% for m in memberships %}<li><a href="{% url 'empresa' m.company_id %}">{{ m.company.name }}</a> · {{ m.get_role_display }}</li>
+{% empty %}<li>Nenhuma empresa vinculada.</li>{% endfor %}</ul>
+{% endblock %}

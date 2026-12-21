@@ -1,0 +1,8 @@
+{% extends "escritorio/base.html" %}{% block content %}
+<h1>Projeção preliminar F150</h1><p>Selecione um grupo homogêneo com revisão integral. Confira o resultado com o responsável fiscal antes de qualquer escrituração.</p>
+<form method="get"><label>Grupo <select name="grupo"><option value="">Selecione</option>{% for g in groups %}<option value="{{ g }}" {% if g == group %}selected{% endif %}>{{ g }}</option>{% endfor %}</select></label> <button>Calcular</button></form>
+{% if projection %}<h2>{{ projection.group_id }}</h2><p>{{ projection.reason }}</p>
+{% if projection.allowed %}<dl><dt>Base elegível</dt><dd>{{ projection.eligible_base }}</dd><dt>Base mensal</dt><dd>{{ projection.monthly_base }}</dd>
+<dt>PIS mensal</dt><dd>{{ projection.monthly_pis }}</dd><dt>Cofins mensal</dt><dd>{{ projection.monthly_cofins }}</dd>
+<dt>Projeção em 12 meses</dt><dd>{{ projection.projected_1980 }}</dd><dt>Diferença de arredondamento</dt><dd>{{ projection.difference }}</dd></dl>{% endif %}{% endif %}
+{% endblock %}

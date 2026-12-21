@@ -1,0 +1,9 @@
+{% extends "escritorio/base.html" %}{% block content %}
+<p><a href="{% url 'inicio' %}">Empresas</a></p><h1>{{ member.company.name }}</h1>
+{% if member.role == 'admin' %}<p><a class="button" href="{% url 'novo_estabelecimento' member.company_id %}">Novo estabelecimento</a>
+<a href="{% url 'novo_membro' member.company_id %}">Adicionar membro</a></p>{% endif %}
+{% if member.role == 'admin' or member.role == 'revisor' %}<p><a href="{% url 'auditoria' member.company_id %}">Auditoria</a></p>{% endif %}
+<h2>Estabelecimentos</h2><ul>{% for e in establishments %}<li><a href="{% url 'estabelecimento' member.company_id e.pk %}">{{ e }}</a></li>
+{% empty %}<li>Nenhum estabelecimento cadastrado.</li>{% endfor %}</ul>
+{% if member.role == 'admin' %}<h2>Membros</h2><ul>{% for m in members %}<li>{{ m.user.username }} · {{ m.get_role_display }}</li>{% endfor %}</ul>{% endif %}
+{% endblock %}

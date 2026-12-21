@@ -1,0 +1,5 @@
+{% extends "escritorio/base.html" %}{% block content %}
+<h1>Auditoria · {{ member.company.name }}</h1><div class="scroll"><table><thead><tr><th>Data</th><th>Usuário</th><th>Ação</th><th>Referência</th><th>Detalhes</th></tr></thead>
+<tbody>{% for e in page %}<tr><td>{{ e.created_at }}</td><td>{{ e.actor.username }}</td><td>{{ e.action }}</td><td>{{ e.object_ref }}</td><td>{{ e.details }}</td></tr>
+{% empty %}<tr><td colspan="5">Sem eventos.</td></tr>{% endfor %}</tbody></table></div>
+{% include "escritorio/paginacao.html" %}{% endblock %}
