@@ -1,0 +1,15 @@
+__pycache__/
+*.py[cod]
+.venv/
+.env
+.env.*
+!.env.example
+db.sqlite3*
+private_media/
+staticfiles/
+*.xlsx
+*.xls
+*.csv
+*.xml
+*.zip
+.coverage

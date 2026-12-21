@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'none'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Conferência de estoque · CBS 2027</title>
+<link rel="stylesheet" href="./styles.css">
+<script type="module" src="./app.js"></script>
+</head>
+<body>
+<header class="masthead"><div class="wrap brand"><span class="mark" aria-hidden="true">CE</span><div><strong>Conferência de estoque</strong><small>CBS 2027 · Ferramenta local</small></div></div></header>
+<main class="wrap">
+<section class="intro"><p class="eyebrow">CONFERÊNCIA FISCAL</p><h1>Estoque e memória de cálculo</h1><p>Importe sua planilha para conferir quantidades, valores e pendências. Os arquivos são processados neste navegador.</p></section>
+<section class="panel" id="uploadPanel">
+<h2>1. Importar arquivo</h2>
+<label class="drop" id="drop"><span class="upload-icon" aria-hidden="true">↑</span><strong>Escolher arquivo</strong><span>ou arraste e solte aqui</span><input id="file" type="file" accept=".xlsx,.csv,.tsv"></label>
+<p class="hint">Formatos XLSX, CSV e TSV · até 25 MB. Nenhum dado é enviado a um servidor.</p>
+</section>
+<div id="notice" role="status" aria-live="polite"></div>
+<section class="panel" id="mappingPanel" hidden>
+<h2>2. Conferir a importação</h2>
+<p id="fileInfo" class="hint"></p>
+<label class="field">Modo de conferência<select id="mode"><option value="paired">Inventário e memória de cálculo</option><option value="single">Uma única tabela</option></select></label>
+<div id="sources"></div>
+<div class="actions"><button id="run" type="button">Confirmar e conferir</button><button id="reset" class="secondary" type="button">Limpar arquivo</button></div>
+</section>
+<section class="panel" id="resultPanel" hidden>
+<h2>3. Resultado da conferência</h2>
+<div id="stats" class="stats"></div>
+<p id="resultNote" class="hint"></p>
+<div class="actions"><button id="exportAll" type="button">Exportar registros CSV</button><button id="exportIssues" type="button" class="secondary">Exportar pendências CSV</button></div>
+<h3>Pendências por motivo</h3>
+<div id="groups"></div>
+<h3>Registros</h3>
+<label class="field">Exibir<select id="filter"><option value="all">Todos os registros</option><option value="issues">Somente pendências</option></select></label>
+<div class="table-wrap"><table><thead><tr><th>Referência</th><th>Código</th><th>Descrição</th><th>Quantidade</th><th>Valor total</th><th>Resultado</th></tr></thead><tbody id="resultRows"></tbody></table></div>
+<div class="pager"><button id="prev" class="secondary" type="button">Anterior</button><span id="pageInfo"></span><button id="next" class="secondary" type="button">Próxima</button></div>
+</section>
+<footer>Conferência auxiliar. Revise as pendências e os critérios fiscais antes de usar os resultados.</footer>
+</main>
+</body></html>
