@@ -124,12 +124,15 @@ function renderMapping(c,container) {
 }
 function run() {
   notice();
-  const required=mode==='paired'?[['seq','sku','quantity','unit','total'],['seq','base','final','value','invoiceQty','conversion','cost']]:[['sku','quantity','unit','total']];
+  const required=mode==='paired'?[['seq','sku','quantity','unit','total'],['seq','base','final','value','invoiceQty','conversion','cost']]:[['sku','quantity']];
   for(let i=0;i<configs.length;i++) {
     const c=configs[i];
     if(!c.rows.length || required[i].some(k=>c.map[k]==null)) {notice('Associe todas as colunas necessárias antes de conferir.',true);return;}
     const values=Object.values(c.map);
     if(new Set(values).size!==values.length) {notice('Cada coluna deve corresponder a apenas um campo.',true);return;}
+  }
+  if (mode==='single' && configs[0].map.unit==null && configs[0].map.total==null) {
+    notice('Associe o custo unitário ou o valor total.',true);return;
   }
   try {
     records=mode==='paired'?reconcilePair(configs[0].rows,configs[0].header,configs[0].map,configs[1].rows,configs[1].header,configs[1].map,locale):
@@ -145,8 +148,10 @@ function renderResults() {
   for(const [label,value] of [['Registros',records.length],['Com pendências',pending.length],['Total informado válido',displayMoney(total)]]) {
     const stat=el('div',null,'stat'); stat.append(el('strong',value),el('span',label)); $('stats').append(stat);
   }
-  $('resultNote').textContent=(missing?missing+' registro(s) sem total válido foram excluídos da soma. ':'')+
-    (mode==='paired'?'A ligação usa a sequência. A comparação com o total auxiliar depende da compatibilidade das unidades e do período. Fórmulas usam os resultados salvos na planilha.':'Conferência de quantidade, custo unitário e total. Fórmulas usam os resultados salvos na planilha.');
+  const title = mode==='paired' ? configs[0].rows.find(r=>r.n===1)?.cells[0]?.v || '' : '';
+  const date = /invent[aá]rio.*?\b(\d{2}\/\d{2}\/\d{4})\b/i.exec(title)?.[1];
+  $('resultNote').textContent=(date?'Data indicada no título do inventário, a confirmar, '+date+'. Confira separadamente a data de fechamento. ':'')+(missing?missing+' registro(s) sem total válido foram excluídos da soma. ':'')+
+    (mode==='paired'?'A conferência é aritmética. A ligação usa a sequência. A comparação com o total auxiliar depende da compatibilidade das unidades e do período. Fórmulas usam os resultados salvos na planilha.':'Conferência de quantidade, custo unitário e total. Fórmulas usam os resultados salvos na planilha.');
   const groups=new Map();
   for(const r of pending) for(const reason of r.issues) groups.set(reason,(groups.get(reason)||0)+1);
   $('groups').replaceChildren();

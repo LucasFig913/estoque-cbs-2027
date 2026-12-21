@@ -1,6 +1,6 @@
 export const SCALE = 1000000000000n;
 export const INVENTORY = [
-  ['seq','Sequência'],['sku','Código'],['description','Descrição'],['quantity','Quantidade'],['unit','Custo unitário'],['total','Valor total']
+  ['seq','Sequência'],['sku','Código'],['description','Descrição'],['quantity','Quantidade'],['unit','Custo unitário'],['total','Valor total'],['invoiceKey','Chave da NF-e']
 ];
 export const MEMORY = [
   ['seq','Sequência'],['description','Descrição'],['base','Saldo base'],['increase','Acréscimo'],['decrease','Redução'],['final','Saldo final'],
@@ -19,12 +19,13 @@ const aliases = {
   final:['saldo final','quantidade final','estoque final','final'], value:['valor','valor origem','valor de origem','valor nota'],
   invoiceQty:['quantidade nota','qtd nota','quantidade da nota','qtd da nota','quantidade nf','qtd nf'],
   conversion:['conversao','fator conversao','fator de conversao'], cost:['custo unitario','custo','valor unitario'],
+  invoiceKey:['chave da nf e','chave nf e','chave da nota'],
   documented:['total documentado','total documento','valor documentado','quantidade documentada']
 };
 export function normalize(s) { return String(s ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim(); }
 export function suggest(rows, header, fields, fixed = false) {
   const row = rows.find(r => r.n === header), map = {}, used = new Set();
-  const fixedCols = fields === INVENTORY ? {seq:0,sku:1,description:2,quantity:6,unit:7,total:8} :
+  const fixedCols = fields === INVENTORY ? {seq:0,sku:1,description:2,quantity:6,unit:7,total:8,invoiceKey:14} :
     fields === MEMORY ? {seq:0,description:1,base:4,increase:5,decrease:6,final:7,value:9,invoiceQty:10,conversion:11,cost:12,documented:13} : {};
   for (const [key] of fields) {
     const pos = row?.cells.findIndex((c,i) => !used.has(i) && aliases[key]?.includes(normalize(c?.v))) ?? -1;
@@ -143,10 +144,11 @@ export function reconcilePair(inventory,ih,im,memory,mh,mm,locale) {
   const inv = inventory.filter(r => r.n > ih && hasItem(r,im,locale));
   const counts = new Map();
   for (const r of inv) { const seq = seqOf(r,im,locale); if (seq) counts.set(seq,(counts.get(seq)||0)+1); }
-  const used = new Set();
+  const used = new Set(), invoiceGroups = new Map();
   for (const r of inv) {
     const rec = baseRecord(r,im,locale), seq = seqOf(r,im,locale);
     rec.ref = seq || 'Linha ' + r.n;
+    rec.invoiceKey = textOf(get(r,im,'invoiceKey'));
     if (!seq) rec.issues.add('Sequência ausente ou inválida');
     if (seq && counts.get(seq) > 1) rec.issues.add('Sequência duplicada no inventário');
     const matches = mem.get(seq) || [];
@@ -181,10 +183,21 @@ export function reconcilePair(inventory,ih,im,memory,mh,mm,locale) {
       }
       if (rec.quantity != null && invoice != null && conv != null && rec.quantity * SCALE > invoice * conv)
         rec.issues.add('Quantidade superior à nota convertida');
+      if (rec.invoiceKey && rec.sku && rec.quantity != null && invoice != null && conv != null && invoice > 0n && conv > 0n) {
+        const key = JSON.stringify([rec.invoiceKey,rec.sku]);
+        if (!invoiceGroups.has(key)) invoiceGroups.set(key,[]);
+        invoiceGroups.get(key).push({rec,capacity:roundedDiv(invoice * conv, SCALE)});
+      }
       if (documented != null && rec.quantity != null && rec.quantity > documented)
         rec.issues.add('Quantidade acima do total auxiliar, se a unidade for compatível');
     }
     results.push(finish(rec));
+  }
+  for (const group of invoiceGroups.values()) {
+    if (group.length < 2) continue;
+    const sum = group.reduce((n,x)=>n+x.rec.quantity,0n);
+    if (group.some(x=>sum>x.capacity)) for (const {rec} of group)
+      rec.issues.add('Chave e código repetidos acima da quantidade da nota convertida, conferir nItem');
   }
   for (const [seq,rows] of mem) if (!used.has(seq)) for (const r of rows) {
     orphan.push({ref:seq,sku:'',description:textOf(get(r,mm,'description')),quantity:null,unit:null,total:null,calculated:null,issues:new Set(['Inventário sem correspondência'])});
@@ -195,10 +208,10 @@ export function exportCsv(records, paired) {
   const esc = s => '"' + String(s ?? '').replace(/"/g,'""') + '"';
   const safe = s => /^[\s]*[=+@-]/.test(String(s ?? '')) ? "'" + s : String(s ?? '');
   const numeric = s => String(s ?? '').replace('.',',');
-  const lines = [['Referência','Código','Descrição','Quantidade','Custo unitário','Valor total','Valor calculado','Pendências'].map(esc).join(';')];
+  const lines = [['Referência','Código','Descrição','Quantidade','Custo unitário','Valor total','Valor calculado','Chave da NF-e','Pendências'].map(esc).join(';')];
   for (const r of records) lines.push([
     safe(r.ref),safe(r.sku),safe(r.description),numeric(decimalString(r.quantity)),numeric(decimalString(r.unit)),
-    numeric(moneyString(r.total)),numeric(moneyString(r.calculated)),safe([...r.issues].join(' | '))
+    numeric(moneyString(r.total)),numeric(moneyString(r.calculated)),safe(r.invoiceKey),safe([...r.issues].join(' | '))
   ].map(esc).join(';'));
   return '\uFEFF' + lines.join('\r\n');
 }
