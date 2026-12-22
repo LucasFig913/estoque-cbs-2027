@@ -1,6 +1,16 @@
-{% extends "escritorio/base.html" %}{% block content %}
-<h1>Empresas</h1>
-{% if user.is_superuser %}<p><a class="button" href="{% url 'nova_empresa' %}">Nova empresa</a></p>{% endif %}
-<ul>{% for m in memberships %}<li><a href="{% url 'empresa' m.company_id %}">{{ m.company.name }}</a> · {{ m.get_role_display }}</li>
-{% empty %}<li>Nenhuma empresa vinculada.</li>{% endfor %}</ul>
+{% extends "escritorio/base.html" %}
+{% block title %}Empresas · Concilia{% endblock %}
+{% block content %}
+<div class="page-heading">
+  <div><p class="eyebrow">Área de trabalho</p><h1>Empresas</h1><p class="lead">Acesse uma empresa para consultar seus estabelecimentos e posições.</p></div>
+  {% if user.is_superuser %}<a class="button" href="{% url 'nova_empresa' %}">Nova empresa</a>{% endif %}
+</div>
+<section class="panel" aria-labelledby="empresas-titulo">
+  <div class="panel-heading"><h2 id="empresas-titulo">Empresas vinculadas</h2></div>
+  <div class="record-list">
+    {% for m in memberships %}
+    <a class="record-link" href="{% url 'empresa' m.company_id %}"><span><strong>{{ m.company.name }}</strong><small>{{ m.get_role_display }}</small></span><span class="arrow" aria-hidden="true">→</span></a>
+    {% empty %}<div class="empty-state"><strong>Nenhuma empresa vinculada</strong><p>As empresas disponíveis para sua conta aparecerão aqui.</p></div>{% endfor %}
+  </div>
+</section>
 {% endblock %}

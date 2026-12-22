@@ -1,14 +1,30 @@
-{% extends "escritorio/base.html" %}{% block content %}
-<p><a href="{% url 'empresa' member.company_id %}">{{ member.company.name }}</a></p><h1>{{ establishment }}</h1>
-{% if member.role == 'admin' or member.role == 'operador' %}<p>
-<a class="button" href="{% url 'importar_estoque' member.company_id establishment.pk %}">Importar estoque</a>
-<a class="button" href="{% url 'importar_xml' member.company_id establishment.pk %}">Importar NF-e</a></p>{% endif %}
-<h2>Posições de estoque</h2><div class="scroll"><table><thead><tr><th>Posição</th><th>Versão</th><th>Arquivo</th><th>Total</th></tr></thead>
-<tbody>{% for b in batches %}<tr><td><a href="{% url 'lote' member.company_id establishment.pk b.pk %}">{{ b.position_date|date:'d/m/Y' }}</a></td>
-<td>{{ b.version }}</td><td>{{ b.filename }}</td><td>{{ b.total }}</td></tr>{% empty %}<tr><td colspan="4">Nenhuma posição importada.</td></tr>{% endfor %}</tbody></table></div>
-<h2>NF-e</h2><p>O protocolo é lido do XML. O revisor deve verificar a autenticidade documental.</p>
-<ul>{% for d in documents %}<li>{{ d.access_key }} · versão {{ d.version }} ·
-{% if d.data.protocolo_autorizacao %}protocolo declarado{% else %}sem protocolo de autorização{% endif %} ·
-<a href="{% url 'original' member.company_id establishment.pk 'xml' d.pk %}">Original privado</a></li>
-{% empty %}<li>Nenhum XML importado.</li>{% endfor %}</ul>
+{% extends "escritorio/base.html" %}
+{% block title %}{{ establishment.name }} · Concilia{% endblock %}
+{% block breadcrumbs %}
+<nav class="breadcrumbs" aria-label="Caminho de navegação"><a href="{% url 'inicio' %}">Empresas</a><span aria-hidden="true">/</span><a href="{% url 'empresa' member.company_id %}">{{ member.company.name }}</a><span aria-hidden="true">/</span><span aria-current="page">{{ establishment.name }}</span></nav>
+{% endblock %}
+{% block content %}
+<div class="page-heading">
+  <div><p class="eyebrow">Estabelecimento</p><h1>{{ establishment.name }}</h1><p class="lead">CNPJ {{ establishment.cnpj }}</p></div>
+  {% if member.role == 'admin' or member.role == 'operador' %}
+  <div class="actions"><a class="button" href="{% url 'importar_estoque' member.company_id establishment.pk %}">Importar estoque</a>
+  <a class="button-secondary" href="{% url 'importar_xml' member.company_id establishment.pk %}">Importar NF-e</a></div>{% endif %}
+</div>
+<section class="panel" aria-labelledby="posicoes-titulo">
+  <div class="panel-heading"><h2 id="posicoes-titulo">Posições de estoque</h2><p>Consulte as versões importadas e acompanhe a revisão.</p></div>
+  <div class="table-scroll" role="region" aria-label="Posições de estoque" tabindex="0">
+    <table><thead><tr><th scope="col">Posição</th><th scope="col">Versão</th><th scope="col">Arquivo</th><th scope="col" class="number">Total</th></tr></thead>
+    <tbody>{% for b in batches %}<tr><td><a class="table-link" href="{% url 'lote' member.company_id establishment.pk b.pk %}">{{ b.position_date|date:'d/m/Y' }}</a></td>
+    <td><span class="badge">v{{ b.version }}</span></td><td>{{ b.filename }}</td><td class="number">{{ b.total }}</td></tr>
+    {% empty %}<tr><td colspan="4" class="empty-cell">Nenhuma posição importada.</td></tr>{% endfor %}</tbody></table>
+  </div>
+</section>
+<section class="panel" aria-labelledby="nfe-titulo">
+  <div class="panel-heading"><h2 id="nfe-titulo">NF-e</h2><p>O protocolo é lido do XML. A autenticidade exige verificação independente.</p></div>
+  <div class="record-list">{% for d in documents %}
+    <div class="record-row document-row"><div><strong class="key">{{ d.access_key }}</strong>
+      <small>Versão {{ d.version }} · {% if d.data.protocolo_autorizacao %}Protocolo declarado{% else %}Sem protocolo de autorização{% endif %}</small></div>
+      <a class="button-secondary" href="{% url 'original' member.company_id establishment.pk 'xml' d.pk %}">Original privado</a></div>
+  {% empty %}<div class="empty-state"><strong>Nenhum XML importado</strong><p>Os documentos importados aparecerão aqui.</p></div>{% endfor %}</div>
+</section>
 {% endblock %}

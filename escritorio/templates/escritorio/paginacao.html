@@ -1,3 +1,7 @@
-<nav class="pagination">{% if page.has_previous %}<a href="?pagina={{ page.previous_page_number }}{% if request.GET.etapa %}&etapa={{ request.GET.etapa|urlencode }}{% endif %}">Anterior</a>{% endif %}
-Página {{ page.number }} de {{ page.paginator.num_pages }}
-{% if page.has_next %}<a href="?pagina={{ page.next_page_number }}{% if request.GET.etapa %}&etapa={{ request.GET.etapa|urlencode }}{% endif %}">Próxima</a>{% endif %}</nav>
+<nav class="pagination" aria-label="Paginação">
+  <span>Página {{ page.number }} de {{ page.paginator.num_pages }}</span>
+  <div class="actions">
+    {% if page.has_previous %}<a class="button-secondary" href="?pagina={{ page.previous_page_number }}{% if request.GET.etapa %}&amp;etapa={{ request.GET.etapa|urlencode }}{% endif %}">Anterior</a>{% endif %}
+    {% if page.has_next %}<a class="button-secondary" href="?pagina={{ page.next_page_number }}{% if request.GET.etapa %}&amp;etapa={{ request.GET.etapa|urlencode }}{% endif %}">Próxima</a>{% endif %}
+  </div>
+</nav>

@@ -1,43 +1,158 @@
 <!doctype html>
 <html lang="pt-BR">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'none'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
-<title>Conferência de estoque · CBS 2027</title>
-<link rel="stylesheet" href="./styles.css">
-<script type="module" src="./app.js"></script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#f4f5ef">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'none'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>Concilia · Conciliação de estoque CBS 2027</title>
+  <link rel="icon" href="./mark.svg" type="image/svg+xml">
+  <link rel="preload" href="./fonts/dm-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="./mapping.css">
+  <link rel="stylesheet" href="./results.css">
+  <script src="./theme.js"></script>
+  <script type="module" src="./app.js"></script>
 </head>
 <body>
-<header class="masthead"><div class="wrap brand"><span class="mark" aria-hidden="true">CE</span><div><strong>Conferência de estoque</strong><small>CBS 2027 · Ferramenta local</small></div></div></header>
-<main class="wrap">
-<section class="intro"><p class="eyebrow">CONFERÊNCIA FISCAL</p><h1>Estoque e memória de cálculo</h1><p>Importe sua planilha para conferir quantidades, valores e pendências. Os arquivos são processados neste navegador.</p></section>
-<section class="panel" id="uploadPanel">
-<h2>1. Importar arquivo</h2>
-<label class="drop" id="drop"><span class="upload-icon" aria-hidden="true">↑</span><strong>Escolher arquivo</strong><span>ou arraste e solte aqui</span><input id="file" type="file" accept=".xlsx,.csv,.tsv"></label>
-<p class="hint">Formatos XLSX, CSV e TSV · até 25 MB. Nenhum dado é enviado a um servidor.</p>
-</section>
-<div id="notice" role="status" aria-live="polite"></div>
-<section class="panel" id="mappingPanel" hidden>
-<h2>2. Conferir a importação</h2>
-<p id="fileInfo" class="hint"></p>
-<label class="field">Modo de conferência<select id="mode"><option value="paired">Inventário e memória de cálculo</option><option value="single">Uma única tabela</option></select></label>
-<div id="sources"></div>
-<div class="actions"><button id="run" type="button">Confirmar e conferir</button><button id="reset" class="secondary" type="button">Limpar arquivo</button></div>
-</section>
-<section class="panel" id="resultPanel" hidden>
-<h2>3. Resultado da conferência</h2>
-<div id="stats" class="stats"></div>
-<p id="resultNote" class="hint"></p>
-<div class="actions"><button id="exportAll" type="button">Exportar registros CSV</button><button id="exportIssues" type="button" class="secondary">Exportar pendências CSV</button></div>
-<h3>Pendências por motivo</h3>
-<div id="groups"></div>
-<h3>Registros</h3>
-<label class="field">Exibir<select id="filter"><option value="all">Todos os registros</option><option value="issues">Somente pendências</option></select></label>
-<div class="table-wrap"><table><thead><tr><th>Referência</th><th>Código</th><th>Descrição</th><th>Quantidade</th><th>Valor total</th><th>Resultado</th></tr></thead><tbody id="resultRows"></tbody></table></div>
-<div class="pager"><button id="prev" class="secondary" type="button">Anterior</button><span id="pageInfo"></span><button id="next" class="secondary" type="button">Próxima</button></div>
-</section>
-<footer>Conferência auxiliar. Revise as pendências e os critérios fiscais antes de usar os resultados.</footer>
-</main>
-</body></html>
+  <svg aria-hidden="true" class="symbols" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="book" viewBox="0 0 24 24"><path d="M12 6C9 4 5.5 4 2 5v14c3.5-1.2 7-1.1 10 1 3-2.1 6.5-2.2 10-1V5c-3.5-1-7-1-10 1Zm0 0v14"/></symbol>
+    <symbol id="moon" viewBox="0 0 24 24"><path d="M20.8 14.1A9 9 0 0 1 9.9 3.2a9 9 0 1 0 10.9 10.9Z"/></symbol>
+    <symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></symbol>
+    <symbol id="x" viewBox="0 0 24 24"><path d="m6 6 12 12m0-12L6 18"/></symbol>
+    <symbol id="upload" viewBox="0 0 24 24"><path d="M12 15V3m-5 5 5-5 5 5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></symbol>
+    <symbol id="check" viewBox="0 0 24 24"><path d="m5 12 4.5 4.5L19 7"/></symbol>
+    <symbol id="privacy" viewBox="0 0 24 24"><path d="M12 2.5C9 4.5 6.5 5.4 4 6v5c0 6 4 9 8 11 4-2 8-5 8-11V6c-2.5-.6-5-1.5-8-3.5Z"/><path d="m8.5 12 2.5 2.5 4.7-5"/></symbol>
+    <symbol id="file-icon" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Zm0 0v6h6M8 12h8v6H8Zm4 0v6m-4-3h8"/></symbol>
+    <symbol id="question" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M9 9a3 3 0 0 1 5.9.8c0 2.2-2.9 2.4-2.9 4.2M12 17h.01"/></symbol>
+    <symbol id="back" viewBox="0 0 24 24"><path d="m10 5-7 7 7 7M3 12h18"/></symbol>
+    <symbol id="forward" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></symbol>
+    <symbol id="change" viewBox="0 0 24 24"><path d="M3 7h17m-4-4 4 4-4 4M21 17H4m4 4-4-4 4-4"/></symbol>
+  </svg>
+  <a href="#content" class="skip">Pular para o conteúdo</a>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <div class="identity">
+        <svg class="wordmark" width="36" height="36" viewBox="0 0 36 36" aria-hidden="true">
+          <path d="m18 2 16.5 8.8L18 19.6 1.5 10.8Z" fill="currentColor"/>
+          <path d="m1.5 15.3 16.5 8.8 16.5-8.8v5L18 29.1 1.5 20.3Z" fill="currentColor" opacity=".78"/>
+          <path d="m1.5 24.8 16.5 8.8 16.5-8.8v-1.3L18 32.3 1.5 23.5Z" fill="currentColor"/>
+        </svg>
+        <span class="brand">Concilia</span><span class="edition">CBS 2027</span>
+      </div>
+      <div class="tools">
+        <button class="guide-link unstyled" id="openGuide" aria-haspopup="dialog">
+          <svg class="ico"><use href="#book"/></svg><span>Guia de uso</span>
+        </button>
+        <button class="theme-toggle unstyled" id="themeToggle" aria-label="Ativar tema escuro" title="Ativar tema escuro">
+          <svg class="ico"><use href="#moon"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+  <main id="content" class="wrap" tabindex="-1">
+    <section class="intro-layout" id="uploadPanel" aria-labelledby="welcome">
+      <div class="intro-art">
+        <svg id="engraving" aria-hidden="true" viewBox="0 0 490 415" preserveAspectRatio="none"></svg>
+        <div class="intro-copy">
+          <h1 id="welcome" tabindex="-1">Conciliação<br>de estoque</h1>
+          <p>Confira quantidades e custos, identifique divergências e exporte a memória de cálculo.</p>
+        </div>
+      </div>
+      <div class="import-start">
+        <div id="initialProgress">
+          <nav class="progress" id="progress" aria-label="Etapas da conferência">
+            <button class="step unstyled" id="stepFile" aria-current="step" disabled><span class="step-dot">1</span>Arquivo</button>
+            <span class="track"></span>
+            <button class="step unstyled" id="stepColumns" disabled><span class="step-dot">2</span>Colunas</button>
+            <span class="track"></span>
+            <button class="step unstyled" id="stepResult" disabled><span class="step-dot">3</span>Resultado</button>
+          </nav>
+        </div>
+        <div id="drop" class="drop">
+          <input id="file" type="file" accept=".xlsx,.csv,.tsv" hidden>
+          <svg class="sheet-drawing" viewBox="0 0 134 111" aria-hidden="true">
+            <defs><pattern id="hatch" width="4.2" height="4.2" patternUnits="userSpaceOnUse" patternTransform="rotate(34)"><path d="M0 0V5" stroke="currentColor" stroke-opacity=".32" stroke-width="1.25"/></pattern></defs>
+            <g stroke="currentColor" stroke-linejoin="round" stroke-linecap="round">
+              <g transform="rotate(-15 64 58)">
+                <rect x="31" y="17" width="59" height="76" rx="6" fill="var(--art-paper)" stroke-width="1.7"/>
+                <rect x="31" y="17" width="59" height="76" rx="6" fill="url(#hatch)" stroke="none"/>
+              </g>
+              <g transform="rotate(7 76 54)" stroke-width="1.8">
+                <path d="M53 11h33l18 18v57a6 6 0 0 1-6 6H53a6 6 0 0 1-6-6V17a6 6 0 0 1 6-6Z" fill="var(--art-face)"/>
+                <path d="M86 11v13a5 5 0 0 0 5 5h13" fill="var(--art-paper)"/>
+                <path d="M58 28h15" stroke-width="2"/>
+                <rect x="58" y="40" width="35" height="32" rx="2.2" fill="var(--art-face)"/>
+                <path d="M58 51h35M58 61.5h35M71 40v32" fill="none" stroke-width="1.4"/>
+              </g>
+              <circle cx="97" cy="80" r="17" fill="var(--ink)" stroke="var(--art-face)" stroke-width="3"/>
+              <path d="M97 87V73m-6 6 6-6 6 6" fill="none" stroke="var(--surface)" stroke-width="2.2"/>
+            </g>
+          </svg>
+          <h2 id="dropTitle">Arraste sua planilha aqui</h2>
+          <p id="requirements">XLSX, CSV ou TSV <span>·</span> até 25 MB</p>
+          <button type="button" id="choose" class="btn btn-primary" aria-describedby="requirements">
+            <svg class="ico"><use href="#upload"/></svg><span>Selecionar arquivo</span>
+          </button>
+          <div id="notice" role="status" aria-live="polite" hidden></div>
+        </div>
+        <button type="button" class="btn btn-secondary resume" id="resume" hidden>Retomar conferência</button>
+        <button class="format-help unstyled" id="openFormat" aria-haspopup="dialog"><svg class="ico"><use href="#question"/></svg>Como preparar minha planilha?<svg class="ico go"><use href="#forward"/></svg></button>
+      </div>
+    </section>
+    <div id="workspace" hidden>
+      <div id="progressHolder"></div>
+      <div class="work-title">
+        <div class="work-desc">
+          <h1 id="pageTitle" tabindex="-1"></h1>
+          <div id="fileInfo" class="file-info"><svg class="ico"><use href="#file-icon"/></svg><span id="fileName"></span><span id="fileSize"></span></div>
+        </div>
+        <button type="button" class="btn btn-secondary" id="reset"><svg class="ico"><use href="#change"/></svg>Trocar arquivo</button>
+      </div>
+      <div id="workspaceNotice" role="status" aria-live="polite" hidden></div>
+      <div id="mappingPanel" hidden></div>
+      <div id="resultPanel" hidden></div>
+    </div>
+    <footer>
+      <div class="secure"><svg class="ico"><use href="#privacy"/></svg><span>Seu arquivo fica neste navegador.</span></div>
+      <button class="unstyled privacy-link" id="openPrivacy" aria-haspopup="dialog">Como seus dados são tratados</button>
+    </footer>
+    <noscript>Ative o JavaScript do navegador para ler a planilha localmente.</noscript>
+  </main>
+  <dialog id="guideDialog" aria-labelledby="guideHeading" class="guide-dialog">
+    <div class="dialog-header">
+      <h2 id="guideHeading">Guia de uso</h2>
+      <button type="button" class="unstyled close" data-close aria-label="Fechar guia"><svg class="ico"><use href="#x"/></svg></button>
+    </div>
+    <div class="guide-content">
+      <details id="guideFile" open>
+        <summary>Como preparar minha planilha?</summary>
+        <p>Use uma linha de cabeçalho e uma linha por item. Em uma tabela simples, inclua <strong>código</strong>, <strong>quantidade</strong> e pelo menos um dos valores de custo abaixo.</p>
+        <ul>
+          <li><strong>Custo unitário</strong> para calcular o total pela quantidade.</li>
+          <li><strong>Valor total</strong> para calcular o unitário quando a quantidade for positiva.</li>
+        </ul>
+        <p>Você pode manter os nomes das colunas. Formate os códigos como texto para conservar os zeros à esquerda. Salve o arquivo em XLSX, CSV ou TSV com até 25 MB.</p>
+      </details>
+      <details id="guideColumns">
+        <summary>Como conferir as colunas e as abas?</summary>
+        <p>Compare os campos detectados com os primeiros valores importados. Escolha a linha dos títulos e ajuste os separadores numéricos quando necessário.</p>
+        <p>Se a pasta contiver as abas <strong>Inventário</strong> e <strong>Memória de cálculo</strong>, use o mesmo número sequencial para cada par de linhas. Um código pode ter várias origens ou variações.</p>
+      </details>
+      <details id="guideResults">
+        <summary>Como revisar as pendências?</summary>
+        <p>Em Resultado, filtre os itens com pendências e abra cada registro para conferir os valores. Para corrigir uma associação, volte a Colunas e repita a conferência.</p>
+        <p>Exporte o CSV antes de encerrar a sessão. A conferência é aritmética. O enquadramento fiscal e a disponibilidade de crédito de CBS dependem dos documentos de origem e da revisão do contador.</p>
+      </details>
+      <details id="guidePrivacy">
+        <summary>Onde ficam os dados?</summary>
+        <p>O navegador processa a planilha na memória deste dispositivo. O conteúdo fica disponível até você trocar o arquivo, atualizar a página ou fechar a aba.</p>
+        <p>O site guarda apenas a preferência de tema. Os relatórios que você baixar ficam na pasta de downloads escolhida no navegador.</p>
+      </details>
+    </div>
+    <div class="dialog-bottom"><button class="btn btn-primary" data-close>Entendi</button></div>
+  </dialog>
+</body>
+</html>

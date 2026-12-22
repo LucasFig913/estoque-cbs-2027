@@ -1,7 +1,35 @@
 {% load static %}<!doctype html>
-<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{% block title %}Estoque CBS{% endblock %}</title><link rel="stylesheet" href="{% static 'escritorio/app.css' %}"></head>
-<body><header><a href="{% url 'inicio' %}">Estoque CBS</a><span>Área privada</span>
-{% if user.is_authenticated %}<div class="account">{{ user.username }} <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="secondary">Sair</button></form></div>{% endif %}</header>
-<main>{% for message in messages %}<p class="notice">{{ message }}</p>{% endfor %}{% block content %}{% endblock %}</main>
-<footer>Simulação fiscal sujeita à revisão documental.</footer></body></html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#DFE3D3">
+  <title>{% block title %}Concilia · CBS 2027{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'escritorio/app.css' %}">
+</head>
+<body>
+  <a class="skip-link" href="#conteudo">Ir para o conteúdo</a>
+  <header class="masthead">
+    <div class="masthead-inner">
+      <a class="brand" href="{% url 'inicio' %}" aria-label="Concilia, início">
+        <img src="{% static 'escritorio/concilia.svg' %}" width="44" height="44" alt="">
+        <span class="brand-name">Concilia</span><span class="brand-divider" aria-hidden="true"></span><span class="brand-edition">CBS 2027</span>
+      </a>
+      {% if user.is_authenticated %}
+      <div class="account">
+        <a class="nav-link" href="{% url 'inicio' %}" {% if request.resolver_match.url_name == 'inicio' %}aria-current="page"{% endif %}>Empresas</a>
+        <span class="account-divider" aria-hidden="true"></span>
+        <span class="account-name">{{ user.username }}</span>
+        <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="button-quiet" type="submit">Sair</button></form>
+      </div>
+      {% else %}<span class="private-label">Área privada</span>{% endif %}
+    </div>
+  </header>
+  <main id="conteudo" class="workspace" tabindex="-1">
+    {% for message in messages %}<div class="alert" role="status">{{ message }}</div>{% endfor %}
+    {% block breadcrumbs %}{% endblock %}
+    {% block content %}{% endblock %}
+  </main>
+  <footer class="site-footer"><div><span>Concilia · CBS 2027</span><span>Área privada · Revisão documental</span></div></footer>
+</body>
+</html>

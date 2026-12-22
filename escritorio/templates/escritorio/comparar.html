@@ -1,8 +1,19 @@
-{% extends "escritorio/base.html" %}{% block content %}
-<h1>Comparação de posições</h1><p>Atual {{ batch.position_date|date:'d/m/Y' }} v{{ batch.version }} · Referência {{ other.position_date|date:'d/m/Y' }} v{{ other.version }}</p>
-<p>Comparação por código, variação e unidade. Sem código na posição atual {{ missing.0 }}, na referência {{ missing.1 }}.</p>
-<div class="scroll"><table><thead><tr><th>Produto</th><th>Variação</th><th>Unidade</th><th>Qtd atual</th><th>Qtd referência</th><th>Valor atual</th><th>Valor referência</th><th>Diferença</th></tr></thead>
-<tbody>{% for key, new, old, delta in rows %}<tr><td>{{ key.0 }}</td><td>{{ key.1 }}</td><td>{{ key.2 }}</td>
-<td>{{ new.0 }}</td><td>{{ old.0 }}</td><td>{{ new.1 }}</td><td>{{ old.1 }}</td><td>{{ delta|default_if_none:'Pendente' }}</td></tr>
-{% empty %}<tr><td colspan="8">Sem diferenças identificadas.</td></tr>{% endfor %}</tbody></table></div>
-{% include "escritorio/paginacao.html" %}{% endblock %}
+{% extends "escritorio/base.html" %}
+{% block title %}Comparação de posições · Concilia{% endblock %}
+{% block breadcrumbs %}
+<nav class="breadcrumbs" aria-label="Caminho de navegação"><a href="{% url 'inicio' %}">Empresas</a><span aria-hidden="true">/</span><a href="{% url 'empresa' establishment.company_id %}">{{ establishment.company.name }}</a><span aria-hidden="true">/</span><a href="{% url 'estabelecimento' establishment.company_id establishment.pk %}">{{ establishment.name }}</a><span aria-hidden="true">/</span><a href="{% url 'lote' establishment.company_id establishment.pk batch.pk %}">{{ batch.position_date|date:'d/m/Y' }}</a><span aria-hidden="true">/</span><span aria-current="page">Comparação</span></nav>
+{% endblock %}
+{% block content %}
+<div class="page-heading"><div><p class="eyebrow">Conciliação de estoque</p><h1>Comparação de posições</h1>
+  <p class="lead">Atual {{ batch.position_date|date:'d/m/Y' }} · v{{ batch.version }} &nbsp; / &nbsp; Referência {{ other.position_date|date:'d/m/Y' }} · v{{ other.version }}</p></div></div>
+<section class="panel">
+  <div class="panel-heading"><h2>Diferenças identificadas</h2><p>Comparação por código, variação e unidade. Sem código na posição atual {{ missing.0 }}, na referência {{ missing.1 }}.</p></div>
+  <div class="table-scroll" role="region" aria-label="Diferenças entre posições" tabindex="0">
+    <table><thead><tr><th scope="col">Produto</th><th scope="col">Variação</th><th scope="col">Unidade</th><th scope="col" class="number">Qtd atual</th><th scope="col" class="number">Qtd referência</th><th scope="col" class="number">Valor atual</th><th scope="col" class="number">Valor referência</th><th scope="col" class="number">Diferença</th></tr></thead>
+    <tbody>{% for key, new, old, delta in rows %}<tr><td>{{ key.0 }}</td><td>{{ key.1 }}</td><td>{{ key.2 }}</td>
+      <td class="number">{{ new.0 }}</td><td class="number">{{ old.0 }}</td><td class="number">{{ new.1 }}</td><td class="number">{{ old.1 }}</td><td class="number">{{ delta|default_if_none:'Pendente' }}</td></tr>
+    {% empty %}<tr><td colspan="8" class="empty-cell">Sem diferenças identificadas.</td></tr>{% endfor %}</tbody></table>
+  </div>
+  {% include "escritorio/paginacao.html" %}
+</section>
+{% endblock %}

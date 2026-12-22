@@ -1,3 +1,12 @@
-{% extends "escritorio/base.html" %}{% block content %}
-<h1>{{ title }}</h1><form method="post" enctype="multipart/form-data">{% csrf_token %}{{ form.as_p }}<button>Salvar</button></form>
+{% extends "escritorio/base.html" %}
+{% block title %}{{ title }} · Concilia{% endblock %}
+{% block breadcrumbs %}<nav class="breadcrumbs" aria-label="Caminho de navegação"><a href="{% url 'inicio' %}">Empresas</a><span aria-hidden="true">/</span><span aria-current="page">{{ title }}</span></nav>{% endblock %}
+{% block content %}
+<div class="page-heading"><div><p class="eyebrow">Área de trabalho</p><h1>{{ title }}</h1></div></div>
+<section class="panel form-panel">
+  {% if title == 'Importar estoque' %}<div class="panel-heading"><h2>Arquivo de origem</h2><p>Selecione uma planilha CSV, XLS ou XLSX de até 20 MB. Informe a data quando ela não estiver identificada na planilha.</p></div>
+  {% elif title == 'Importar NF-e' %}<div class="panel-heading"><h2>Documento fiscal</h2><p>Selecione um XML de NF-e de até 20 MB destinado ao CNPJ deste estabelecimento. A autenticidade será verificada na revisão.</p></div>
+  {% else %}<div class="panel-heading"><h2>Dados do cadastro</h2></div>{% endif %}
+  <form method="post" enctype="multipart/form-data" class="office-form">{% csrf_token %}{{ form.as_p }}<button type="submit">Salvar</button></form>
+</section>
 {% endblock %}

@@ -123,7 +123,7 @@ function baseRecord(row,map,locale) {
   let unit = numberOf(get(row,map,'unit'),locale);
   if (unit == null && quantity != null && quantity > 0n && total != null)
     unit = roundedDiv(total * SCALE * SCALE, 100n * quantity);
-  return {ref:String(row.n),sku,description,quantity,unit,total,calculated:null,issues};
+  return {ref:String(row.n),sku,description,quantity,unit,total,reportedTotal:total,calculated:null,issues};
 }
 function hasItem(row,map,locale) {
   if (isFooter(row,map)) return false;

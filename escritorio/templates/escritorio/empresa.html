@@ -1,9 +1,31 @@
-{% extends "escritorio/base.html" %}{% block content %}
-<p><a href="{% url 'inicio' %}">Empresas</a></p><h1>{{ member.company.name }}</h1>
-{% if member.role == 'admin' %}<p><a class="button" href="{% url 'novo_estabelecimento' member.company_id %}">Novo estabelecimento</a>
-<a href="{% url 'novo_membro' member.company_id %}">Adicionar membro</a></p>{% endif %}
-{% if member.role == 'admin' or member.role == 'revisor' %}<p><a href="{% url 'auditoria' member.company_id %}">Auditoria</a></p>{% endif %}
-<h2>Estabelecimentos</h2><ul>{% for e in establishments %}<li><a href="{% url 'estabelecimento' member.company_id e.pk %}">{{ e }}</a></li>
-{% empty %}<li>Nenhum estabelecimento cadastrado.</li>{% endfor %}</ul>
-{% if member.role == 'admin' %}<h2>Membros</h2><ul>{% for m in members %}<li>{{ m.user.username }} · {{ m.get_role_display }}</li>{% endfor %}</ul>{% endif %}
+{% extends "escritorio/base.html" %}
+{% block title %}{{ member.company.name }} · Concilia{% endblock %}
+{% block breadcrumbs %}
+<nav class="breadcrumbs" aria-label="Caminho de navegação"><a href="{% url 'inicio' %}">Empresas</a><span aria-hidden="true">/</span><span aria-current="page">{{ member.company.name }}</span></nav>
+{% endblock %}
+{% block content %}
+<div class="page-heading">
+  <div><p class="eyebrow">Empresa</p><h1>{{ member.company.name }}</h1><p class="lead">Estabelecimentos e acesso da equipe.</p></div>
+  <div class="actions">
+    {% if member.role == 'admin' %}<a class="button" href="{% url 'novo_estabelecimento' member.company_id %}">Novo estabelecimento</a>
+    <a class="button-secondary" href="{% url 'novo_membro' member.company_id %}">Adicionar membro</a>{% endif %}
+    {% if member.role == 'admin' or member.role == 'revisor' %}<a class="button-secondary" href="{% url 'auditoria' member.company_id %}">Auditoria</a>{% endif %}
+  </div>
+</div>
+<section class="panel" aria-labelledby="est-titulo">
+  <div class="panel-heading"><h2 id="est-titulo">Estabelecimentos</h2></div>
+  <div class="record-list">
+    {% for e in establishments %}
+    <a class="record-link" href="{% url 'estabelecimento' member.company_id e.pk %}"><span><strong>{{ e.name }}</strong><small>CNPJ {{ e.cnpj }}</small></span><span class="arrow" aria-hidden="true">→</span></a>
+    {% empty %}<div class="empty-state"><strong>Nenhum estabelecimento cadastrado</strong><p>Os estabelecimentos da empresa aparecerão aqui.</p></div>{% endfor %}
+  </div>
+</section>
+{% if member.role == 'admin' %}
+<section class="panel" aria-labelledby="membros-titulo">
+  <div class="panel-heading"><h2 id="membros-titulo">Membros</h2></div>
+  <div class="record-list">{% for m in members %}
+    <div class="record-row"><strong>{{ m.user.username }}</strong><span class="badge">{{ m.get_role_display }}</span></div>
+    {% empty %}<div class="empty-state">Nenhum membro cadastrado.</div>{% endfor %}
+  </div>
+</section>{% endif %}
 {% endblock %}

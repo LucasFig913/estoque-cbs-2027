@@ -1,19 +1,43 @@
-{% extends "escritorio/base.html" %}{% block content %}
-<p><a href="{% url 'lote' member.company_id establishment.pk batch.pk %}">Voltar à posição</a></p>
-<h1>{{ item.code }} · {{ item.description }}</h1><p>{{ item.variation }} · Linha {{ item.source_row }} · {{ item.sheet }}</p>
-<p>{{ item.quantity }} {{ item.unit }} · Custo {{ item.source_values.unit_cost|default_if_none:item.unit_cost }} · Total {{ item.total }} · {{ item.get_stage_display }}</p>
-{% if item.warnings %}<div class="notice"><ul>{% for w in item.warnings %}<li>{{ w }}</li>{% endfor %}</ul></div>{% endif %}
-<h2>Vínculos documentais</h2><p>Confira autenticidade, unidade e quantidade nas fontes. O protocolo local exige verificação independente.</p>
-<ul>{% for l in links %}<li>{{ l.invoice.document.access_key }} · item {{ l.invoice.number }} · {{ l.quantity }} · {{ l.evidence }}
-{% if can_edit %}<form method="post">{% csrf_token %}<input type="hidden" name="acao" value="remover_vinculo"><input type="hidden" name="vinculo_id" value="{{ l.pk }}"><button class="secondary">Remover vínculo</button></form>{% endif %}</li>
-{% empty %}<li>Nenhum vínculo.</li>{% endfor %}</ul>
-{% if can_edit %}<details><summary>Vincular item de NF-e</summary><form method="post">{% csrf_token %}<input type="hidden" name="acao" value="vinculo">{{ link_form.as_p }}<button>Vincular</button></form></details>
-<h2>Proposta fiscal</h2><form method="post">{% csrf_token %}<input type="hidden" name="acao" value="proposta">{{ form.as_p }}<button>Salvar proposta</button></form>
-<form method="post">{% csrf_token %}<input type="hidden" name="acao" value="enviar"><button>Enviar para revisão</button></form>{% endif %}
-{% if result %}<h2>Cálculo da proposta</h2><p>{{ result.status }} · {{ result.reason }} · Crédito {{ result.credit }}</p>{% endif %}
-{% if item.evidence %}<p>Evidência registrada {{ item.evidence }}</p>{% endif %}
-{% if item.review_note %}<p>Fundamento da revisão {{ item.review_note }}</p>{% endif %}
-{% if can_reopen %}<p class="notice">A referência documental precisa de nova revisão.</p>
-<form method="post">{% csrf_token %}<input type="hidden" name="acao" value="reabrir"><button>Reabrir revisão</button></form>{% endif %}
-{% if can_review %}<h2>Revisão independente</h2><form method="post">{% csrf_token %}<input type="hidden" name="acao" value="revisao">{{ review.as_p }}<button>Registrar decisão</button></form>{% endif %}
+{% extends "escritorio/base.html" %}
+{% block title %}Item {{ item.code }} · Concilia{% endblock %}
+{% block breadcrumbs %}
+<nav class="breadcrumbs" aria-label="Caminho de navegação"><a href="{% url 'inicio' %}">Empresas</a><span aria-hidden="true">/</span><a href="{% url 'empresa' member.company_id %}">{{ member.company.name }}</a><span aria-hidden="true">/</span><a href="{% url 'estabelecimento' member.company_id establishment.pk %}">{{ establishment.name }}</a><span aria-hidden="true">/</span><a href="{% url 'lote' member.company_id establishment.pk batch.pk %}">{{ batch.position_date|date:'d/m/Y' }}</a><span aria-hidden="true">/</span><span aria-current="page">Item</span></nav>
+{% endblock %}
+{% block content %}
+<div class="page-heading"><div><p class="eyebrow">Item {{ item.code }} · Linha {{ item.source_row }}</p><h1>{{ item.description|default:'Item de estoque' }}</h1>
+  <p class="lead">{{ item.variation }}{% if item.sheet %} · {{ item.sheet }}{% endif %}</p></div>
+  <span class="badge badge-positive">{{ item.get_stage_display }}</span></div>
+<div class="metrics standalone">
+  <div><span>Quantidade</span><strong>{{ item.quantity }} {{ item.unit }}</strong></div>
+  <div><span>Custo unitário</span><strong>{{ item.source_values.unit_cost|default_if_none:item.unit_cost }}</strong></div>
+  <div><span>Total</span><strong>{{ item.total }}</strong></div>
+</div>
+{% if item.warnings %}<div class="alert"><strong>Avisos do item</strong><ul>{% for w in item.warnings %}<li>{{ w }}</li>{% endfor %}</ul></div>{% endif %}
+<section class="panel">
+  <div class="panel-heading"><h2>Vínculos documentais</h2><p>Confira autenticidade, unidade e quantidade nas fontes. O protocolo local exige verificação independente.</p></div>
+  <div class="record-list">{% for l in links %}<div class="record-row document-row"><div><strong class="key">{{ l.invoice.document.access_key }}</strong>
+    <small>Item {{ l.invoice.number }} · Quantidade {{ l.quantity }}</small><p>{{ l.evidence }}</p></div>
+    {% if can_edit %}<form method="post">{% csrf_token %}<input type="hidden" name="acao" value="remover_vinculo"><input type="hidden" name="vinculo_id" value="{{ l.pk }}"><button class="button-secondary" type="submit">Remover vínculo</button></form>{% endif %}
+  </div>{% empty %}<div class="empty-state">Nenhum vínculo documental.</div>{% endfor %}</div>
+  {% if can_edit %}<details class="disclosure" {% if link_form.errors %}open{% endif %}><summary>Vincular item de NF-e</summary>
+    <form method="post" class="office-form">{% csrf_token %}<input type="hidden" name="acao" value="vinculo">{{ link_form.as_p }}<button type="submit">Vincular</button></form></details>{% endif %}
+</section>
+{% if can_edit %}
+<section class="panel">
+  <div class="panel-heading"><h2>Proposta fiscal</h2><p>Registre as premissas e a evidência documental antes de enviar para revisão.</p></div>
+  <form method="post" class="office-form">{% csrf_token %}<input type="hidden" name="acao" value="proposta">{{ form.as_p }}<button type="submit">Salvar proposta</button></form>
+  <div class="panel-actions"><form method="post">{% csrf_token %}<input type="hidden" name="acao" value="enviar"><button class="button-secondary" type="submit">Enviar para revisão</button></form></div>
+</section>
+{% endif %}
+{% if result or item.evidence or item.review_note %}
+<section class="panel"><div class="panel-heading"><h2>Resultado e evidências</h2></div>
+  {% if result %}<div class="panel-body"><span class="badge">{{ result.status }}</span><p>{{ result.reason }}</p><p><strong>Crédito {{ result.credit }}</strong></p></div>{% endif %}
+  {% if item.evidence %}<div class="panel-body"><h3>Evidência registrada</h3><p>{{ item.evidence }}</p></div>{% endif %}
+  {% if item.review_note %}<div class="panel-body"><h3>Fundamento da revisão</h3><p>{{ item.review_note }}</p></div>{% endif %}
+</section>{% endif %}
+{% if can_reopen %}<div class="alert"><strong>A referência documental precisa de nova revisão.</strong>
+  <form method="post">{% csrf_token %}<input type="hidden" name="acao" value="reabrir"><button type="submit">Reabrir revisão</button></form></div>{% endif %}
+{% if can_review %}<section class="panel"><div class="panel-heading"><h2>Revisão independente</h2><p>Verifique os documentos e registre o fundamento da decisão.</p></div>
+  <form method="post" class="office-form">{% csrf_token %}<input type="hidden" name="acao" value="revisao">{{ review.as_p }}<button type="submit">Registrar decisão</button></form>
+</section>{% endif %}
 {% endblock %}

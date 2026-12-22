@@ -1,3 +1,10 @@
-{% extends "escritorio/base.html" %}{% block content %}
-<h1>Entrar</h1><form method="post">{% csrf_token %}{{ form.as_p }}{% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}<button>Entrar</button></form>
+{% extends "escritorio/base.html" %}
+{% block title %}Entrar · Concilia{% endblock %}
+{% block content %}
+<div class="login-layout">
+  <div class="login-intro"><p class="eyebrow">CBS 2027</p><h1>Área de conciliação</h1><p class="lead">Acesse as posições de estoque, os documentos e as revisões da sua equipe.</p></div>
+  <section class="panel login-panel"><div class="panel-heading"><h2>Entrar</h2><p>Use sua conta de acesso à área privada.</p></div>
+    <form method="post" class="office-form">{% csrf_token %}{{ form.as_p }}{% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}<button type="submit">Entrar</button></form>
+  </section>
+</div>
 {% endblock %}

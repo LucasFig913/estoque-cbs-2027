@@ -1,18 +1,53 @@
-{% extends "escritorio/base.html" %}{% block content %}
-<p><a href="{% url 'estabelecimento' member.company_id establishment.pk %}">{{ establishment }}</a></p>
-<h1>Posição {{ batch.position_date|date:'d/m/Y' }} · versão {{ batch.version }}</h1>
-<p>{{ batch.filename }} · Total {{ batch.total }}</p>
-<p><a href="{% url 'original' member.company_id establishment.pk 'estoque' batch.pk %}">Original privado</a> ·
-<a href="{% url 'exportar' member.company_id establishment.pk batch.pk %}">Exportar CSV</a> ·
-<a href="{% url 'f150' member.company_id establishment.pk batch.pk %}">Projeção F150</a></p>
-{% if blocked %}<p class="notice">Fechamento bloqueado. A aprovação fiscal exige a versão atual de 31/12/2026 e controles sem divergências.</p>{% endif %}
-{% if batch.warnings %}<div class="notice"><strong>{% if blocked %}Fechamento bloqueado{% else %}Avisos da importação{% endif %}</strong><ul>{% for w in batch.warnings %}<li>{{ w }}</li>{% endfor %}</ul></div>{% endif %}
-<h2>Revisão</h2><p>Rascunhos {{ counts.rascunho|default:0 }} · Aguardando {{ counts.enviado|default:0 }} · Revisados {{ counts.aprovado|default:0 }}</p>
-<p>Base elegível revisada {{ totals.eligible }} · Base excluída revisada {{ totals.excluded }} · Crédito revisado {{ totals.credit }}</p>
-<h2>Pendências por grupo</h2><ul>{% for key, count in groups %}<li>{{ key.0 }} · {{ key.1 }} · {{ count }}</li>{% empty %}<li>Sem itens pendentes.</li>{% endfor %}</ul>
-<h2>Comparar posições</h2><ul>{% for b in others %}<li><a href="{% url 'comparar' member.company_id establishment.pk batch.pk b.pk %}">{{ b.position_date|date:'d/m/Y' }} · versão {{ b.version }}</a></li>{% empty %}<li>Sem outra posição.</li>{% endfor %}</ul>
-<h2>Itens</h2><p><a href="?">Todos</a> · <a href="?etapa=rascunho">Rascunhos</a> · <a href="?etapa=enviado">Aguardando</a> · <a href="?etapa=aprovado">Revisados</a></p>
-<div class="scroll"><table><thead><tr><th>Linha</th><th>Código</th><th>Descrição</th><th>Quantidade</th><th>Total</th><th>Etapa</th></tr></thead>
-<tbody>{% for i in page %}<tr><td>{{ i.source_row }}</td><td><a href="{% url 'item' member.company_id establishment.pk batch.pk i.pk %}">{{ i.code|default:'Abrir item' }}</a></td>
-<td>{{ i.description }} {{ i.variation }}</td><td>{{ i.quantity }} {{ i.unit }}</td><td>{{ i.total|default_if_none:'Pendente' }}</td><td>{{ i.get_stage_display }}</td></tr>{% endfor %}</tbody></table></div>
-{% include "escritorio/paginacao.html" %}{% endblock %}
+{% extends "escritorio/base.html" %}
+{% block title %}Posição {{ batch.position_date|date:'d/m/Y' }} · Concilia{% endblock %}
+{% block breadcrumbs %}
+<nav class="breadcrumbs" aria-label="Caminho de navegação"><a href="{% url 'inicio' %}">Empresas</a><span aria-hidden="true">/</span><a href="{% url 'empresa' member.company_id %}">{{ member.company.name }}</a><span aria-hidden="true">/</span><a href="{% url 'estabelecimento' member.company_id establishment.pk %}">{{ establishment.name }}</a><span aria-hidden="true">/</span><span aria-current="page">Posição</span></nav>
+{% endblock %}
+{% block content %}
+<div class="page-heading">
+  <div><p class="eyebrow">Posição de estoque · Versão {{ batch.version }}</p><h1>{{ batch.position_date|date:'d/m/Y' }}</h1><p class="lead">{{ batch.filename }} · Total {{ batch.total }}</p></div>
+  <div class="actions"><a class="button" href="{% url 'exportar' member.company_id establishment.pk batch.pk %}">Exportar CSV</a>
+  <a class="button-secondary" href="{% url 'f150' member.company_id establishment.pk batch.pk %}">Projeção F150</a>
+  <a class="button-secondary" href="{% url 'original' member.company_id establishment.pk 'estoque' batch.pk %}">Original privado</a></div>
+</div>
+{% if blocked %}<div class="alert"><strong>Fechamento bloqueado</strong><p>A aprovação fiscal exige a versão atual de 31/12/2026 e controles sem divergências.</p></div>{% endif %}
+{% if batch.warnings %}<div class="alert"><strong>Avisos da importação</strong><ul>{% for w in batch.warnings %}<li>{{ w }}</li>{% endfor %}</ul></div>{% endif %}
+<section class="panel" aria-labelledby="revisao-titulo">
+  <div class="panel-heading"><h2 id="revisao-titulo">Resumo da revisão</h2><p>Valores revisados desta versão.</p></div>
+  <div class="metrics">
+    <div><span>Base elegível</span><strong>{{ totals.eligible }}</strong></div>
+    <div><span>Base excluída</span><strong>{{ totals.excluded }}</strong></div>
+    <div><span>Crédito revisado</span><strong>{{ totals.credit }}</strong></div>
+  </div>
+  <div class="stage-counts"><span class="badge">Rascunhos {{ counts.rascunho|default:0 }}</span>
+    <span class="badge">Aguardando {{ counts.enviado|default:0 }}</span><span class="badge">Revisados {{ counts.aprovado|default:0 }}</span></div>
+</section>
+<section class="panel" aria-labelledby="itens-titulo">
+  <div class="panel-heading"><h2 id="itens-titulo">Itens da posição</h2><p>Abra um código para consultar os documentos e registrar a proposta.</p></div>
+  <nav class="filter-nav" aria-label="Filtrar itens">
+    <a href="?" {% if not request.GET.etapa %}aria-current="page"{% endif %}>Todos</a>
+    <a href="?etapa=rascunho" {% if request.GET.etapa == 'rascunho' %}aria-current="page"{% endif %}>Rascunhos</a>
+    <a href="?etapa=enviado" {% if request.GET.etapa == 'enviado' %}aria-current="page"{% endif %}>Aguardando</a>
+    <a href="?etapa=aprovado" {% if request.GET.etapa == 'aprovado' %}aria-current="page"{% endif %}>Revisados</a>
+  </nav>
+  <div class="table-scroll" role="region" aria-label="Itens da posição" tabindex="0">
+    <table><thead><tr><th scope="col">Linha</th><th scope="col">Código</th><th scope="col">Descrição</th><th scope="col" class="number">Quantidade</th><th scope="col" class="number">Total</th><th scope="col">Etapa</th></tr></thead>
+    <tbody>{% for i in page %}<tr><td>{{ i.source_row }}</td><td><a class="table-link" href="{% url 'item' member.company_id establishment.pk batch.pk i.pk %}">{{ i.code|default:'Abrir item' }}</a></td>
+    <td>{{ i.description }} {{ i.variation }}</td><td class="number">{{ i.quantity }} {{ i.unit }}</td><td class="number">{{ i.total|default_if_none:'Pendente' }}</td>
+    <td><span class="badge {% if i.stage == 'aprovado' %}badge-positive{% elif i.stage == 'enviado' %}badge-wait{% endif %}">{{ i.get_stage_display }}</span></td></tr>
+    {% empty %}<tr><td colspan="6" class="empty-cell">Nenhum item nesta etapa.</td></tr>{% endfor %}</tbody></table>
+  </div>
+  {% include "escritorio/paginacao.html" %}
+</section>
+<div class="panel-grid">
+  <section class="panel"><div class="panel-heading"><h2>Pendências por grupo</h2></div>
+    <div class="record-list">{% for key, count in groups %}<div class="record-row"><span><strong>{{ key.0 }}</strong><small>{{ key.1 }}</small></span><span class="badge">{{ count }}</span></div>
+    {% empty %}<div class="empty-state">Sem itens pendentes.</div>{% endfor %}</div>
+  </section>
+  <section class="panel"><div class="panel-heading"><h2>Comparar posições</h2></div>
+    <div class="record-list">{% for b in others %}<a class="record-link" href="{% url 'comparar' member.company_id establishment.pk batch.pk b.pk %}">
+      <span><strong>{{ b.position_date|date:'d/m/Y' }}</strong><small>Versão {{ b.version }}</small></span><span class="arrow" aria-hidden="true">→</span></a>
+    {% empty %}<div class="empty-state">Sem outra posição.</div>{% endfor %}</div>
+  </section>
+</div>
+{% endblock %}
